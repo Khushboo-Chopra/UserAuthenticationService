@@ -46,7 +46,7 @@ public class AuthController {
         UserDto userDto = new UserDto();
         userDto.setId(user.getId());
         userDto.setName(user.getName());
-        userDto.setRoles(user.getRoles());
+        //userDto.setRoles(user.getRoles());
         userDto.setEmail(user.getEmail());
         return userDto;
 

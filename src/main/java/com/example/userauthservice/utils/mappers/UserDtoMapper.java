@@ -9,7 +9,7 @@ public class UserDtoMapper {
         UserDto userDto = new UserDto();
         userDto.setId(user.getId());
         userDto.setName(user.getName());
-        userDto.setRoles(user.getRoles());
+        //userDto.setRoles(user.getRoles());
         userDto.setEmail(user.getEmail());
         return userDto;
 
@@ -20,7 +20,7 @@ public class UserDtoMapper {
         user.setEmail(userDto.getEmail());
         user.setName(userDto.getName());
         //user.setRoles(user.getRoles());
-        //user.setEmail(user.getEmail());
+        user.setEmail(user.getEmail());
         return user;
 
     }
