@@ -1,5 +1,7 @@
 package com.example.userauthservice.services;
 
+import com.example.userauthservice.clients.KafkaProducerClient;
+import com.example.userauthservice.dtos.EmailDto;
 import com.example.userauthservice.exceptions.IncorrectPasswordException;
 import com.example.userauthservice.exceptions.UserAlreadyExistException;
 import com.example.userauthservice.exceptions.UserNotRegisteredException;
@@ -10,6 +12,8 @@ import com.example.userauthservice.models.User;
 import com.example.userauthservice.repos.RoleRepo;
 import com.example.userauthservice.repos.SessionRepo;
 import com.example.userauthservice.repos.UserRepo;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
@@ -38,6 +42,11 @@ public class AuthService implements IAuthService {
     @Autowired
     private SecretKey secretKey;
 
+    @Autowired
+    private KafkaProducerClient kafkaProducerClient;
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Override
     public User signup(String name, String email, String password) {
         Optional<User> userOptional = userRepo.findByEmail(email);
@@ -64,6 +73,20 @@ public class AuthService implements IAuthService {
         List<Role> existingRoles = user.getRoles();
         existingRoles.add(role);
         user.setRoles(existingRoles);
+
+        EmailDto emailDto = new EmailDto();
+        emailDto.setTo(email);
+        emailDto.setSubject("Welcome to MeRniFy");
+        emailDto.setBody("Have a good day!");
+        emailDto.setFrom("loveyouresteem@gmail.com");
+        try {
+
+            //putting a message into kafka
+            kafkaProducerClient.sendMessage("signup", objectMapper.writeValueAsString(emailDto));
+
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
         return userRepo.save(user);
     }
 
